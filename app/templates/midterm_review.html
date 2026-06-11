@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}中期检查评定 · 毕业设计管理系统{% endblock %}
+{% block content %}
+<a href="{{ url_for('main.dashboard_teacher') }}" class="text-muted small text-decoration-none">
+  <i class="bi bi-arrow-left"></i> 返回我的首页
+</a>
+
+<h4 class="mt-3 mb-3"><i class="bi bi-clipboard-data"></i> 中期检查评定</h4>
+
+{% if items %}
+  {% for it in items %}
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <h6 class="mb-1">{{ it.name }} <span class="text-muted small">· {{ it.student_id }}</span></h6>
+            <p class="text-muted small mb-1">{{ it.major }} {{ it.class_name or '' }}</p>
+            <p class="small mb-2">
+              <i class="bi bi-clock"></i> 提交于 {{ it.submit_time.strftime('%Y-%m-%d %H:%M') }}
+            </p>
+            <p class="small mb-2">
+              <a href="{{ url_for('midterm.download', rel=it.form_path.lstrip('/')) }}" target="_blank">
+                <i class="bi bi-file-earmark-pdf"></i> 检查表
+              </a>
+              {% if it.screenshot_path %}
+                ·
+                <a href="{{ url_for('midterm.download', rel=it.screenshot_path.lstrip('/')) }}" target="_blank">
+                  <i class="bi bi-image"></i> 截图
+                </a>
+              {% endif %}
+            </p>
+          </div>
+          <div>
+            {% if it.grade_level %}
+              <span class="badge
+                {% if it.grade_level == '优' %}bg-success
+                {% elif it.grade_level == '良' %}bg-primary
+                {% elif it.grade_level == '中' %}bg-info text-dark
+                {% elif it.grade_level == '差' %}bg-warning text-dark
+                {% else %}bg-danger{% endif %}">
+                已评定 {{ it.grade_level }}
+              </span>
+            {% else %}
+              <span class="badge bg-secondary">待评定</span>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if not it.grade_level %}
+          <form method="post" action="{{ url_for('midterm.do_review', check_id=it.check_id) }}" class="mt-2">
+            <div class="mb-2">
+              <textarea name="comment" class="form-control form-control-sm" rows="2"
+                        placeholder="评语(可选)"></textarea>
+            </div>
+            <div class="btn-group btn-group-sm" role="group">
+              {% for lvl in ['优','良','中','差','不通过'] %}
+                <button class="btn
+                  {% if lvl == '优' %}btn-success
+                  {% elif lvl == '良' %}btn-outline-primary
+                  {% elif lvl == '中' %}btn-outline-info
+                  {% elif lvl == '差' %}btn-outline-warning
+                  {% else %}btn-outline-danger{% endif %}"
+                  name="grade_level" value="{{ lvl }}"
+                  onclick="return confirm('确认评定为「{{ lvl }}」?{% if lvl == "不通过" %}\n系统将自动生成预警记录。{% endif %}')">
+                  {{ lvl }}
+                </button>
+              {% endfor %}
+            </div>
+          </form>
+        {% elif it.comment_text %}
+          <p class="small text-muted mb-0 mt-2">
+            <i class="bi bi-chat-square-text"></i> {{ it.comment_text }}
+          </p>
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+{% else %}
+  <p class="text-muted">尚无学生提交中期检查材料。</p>
+{% endif %}
+{% endblock %}

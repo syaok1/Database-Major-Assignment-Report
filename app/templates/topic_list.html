@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}课题广场 · 毕业设计管理系统{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0"><i class="bi bi-grid"></i> 课题广场</h4>
+  {% if session['role'] == 'teacher' %}
+  <a href="{{ url_for('topic.new_topic') }}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-circle"></i> 发布新课题
+  </a>
+  {% endif %}
+</div>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+  <div class="col-md-5">
+    <label class="form-label small mb-1">关键词</label>
+    <input type="text" name="q" class="form-control form-control-sm" value="{{ q }}" placeholder="标题或描述">
+  </div>
+  <div class="col-md-3">
+    <label class="form-label small mb-1">研究方向</label>
+    <select name="area" class="form-select form-select-sm">
+      <option value="">全部</option>
+      {% for a in areas %}
+        <option value="{{ a }}" {% if a==area %}selected{% endif %}>{{ a }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <button class="btn btn-sm btn-secondary w-100">筛选</button>
+  </div>
+  <div class="col-md-2">
+    <a href="{{ url_for('topic.list_topics') }}" class="btn btn-sm btn-outline-secondary w-100">重置</a>
+  </div>
+</form>
+
+{% if topics %}
+<div class="row g-3">
+  {% for t in topics %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card card-hover h-100 shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <span class="badge bg-light text-dark border">{{ t.research_area }}</span>
+          <span class="status-pill status-{{ t.status }}">{{ t.status }}</span>
+        </div>
+        <h6 class="mt-2 mb-2">
+          <a href="{{ url_for('topic.detail', topic_id=t.topic_id) }}" class="text-decoration-none text-dark">
+            {{ t.title }}
+          </a>
+        </h6>
+        <p class="text-muted small mb-2">
+          <i class="bi bi-person"></i> {{ t.publisher_name }}
+          <span class="text-muted">· {{ t.publisher_dept }}</span>
+        </p>
+        <div class="d-flex justify-content-between align-items-center small">
+          <span class="text-muted">难度 {{ t.difficulty }}</span>
+          <span class="text-muted">{{ t.selected_count }}/{{ t.capacity }} 人</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="text-muted text-center mt-5">暂无符合条件的课题。</p>
+{% endif %}
+{% endblock %}

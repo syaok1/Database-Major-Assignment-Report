@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}答辩组管理 · 毕业设计管理系统{% endblock %}
+{% block content %}
+<a href="{{ url_for('main.dashboard_admin') }}" class="text-muted small text-decoration-none">
+  <i class="bi bi-arrow-left"></i> 返回首页
+</a>
+
+<div class="d-flex justify-content-between align-items-center mt-3 mb-3">
+  <h4 class="mb-0"><i class="bi bi-people"></i> 答辩组管理</h4>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('defense.admin_new_group') }}" class="btn btn-sm btn-outline-primary">
+      <i class="bi bi-plus-circle"></i> 新建答辩组
+    </a>
+    {% if unassigned > 0 %}
+    <form method="post" action="{{ url_for('defense.admin_auto_assign') }}">
+      <button class="btn btn-sm btn-primary"
+        onclick="return confirm('调用存储过程 sp_assign_defense,把 {{ unassigned }} 名未分组学生轮转分配。继续?')">
+        <i class="bi bi-shuffle"></i> 一键分配 ({{ unassigned }} 名待分配)
+      </button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if groups %}
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <table class="table align-middle mb-0 small">
+      <thead class="table-light">
+        <tr><th>地点</th><th>答辩时间</th><th>教师</th><th>学生</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        {% for g in groups %}
+        <tr>
+          <td>{{ g.location }}</td>
+          <td>{{ g.defense_time.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>{{ g.member_count }} 人</td>
+          <td>{{ g.student_count }} 人</td>
+          <td>
+            <a href="{{ url_for('defense.admin_group_detail', group_id=g.group_id) }}"
+               class="btn btn-sm btn-outline-secondary">
+              <i class="bi bi-pencil-square"></i> 管理
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+  <p class="text-muted">还没有答辩组。请先<a href="{{ url_for('defense.admin_new_group') }}">新建答辩组</a>。</p>
+{% endif %}
+
+{% if unassigned > 0 and groups %}
+<div class="alert alert-info small mt-3">
+  <i class="bi bi-info-circle"></i>
+  当前有 {{ unassigned }} 名已交论文但未分组的学生。点击上方"一键分配"将通过
+  <code>CALL sp_assign_defense()</code> 自动轮转分配到现有各答辩组(均衡每组人数)。
+</div>
+{% endif %}
+{% endblock %}

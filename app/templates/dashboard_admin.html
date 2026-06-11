@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}管理员首页 · 毕业设计管理系统{% endblock %}
+{% block content %}
+<h4 class="mb-3">系统概览</h4>
+<div class="row g-3">
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">学生 / 教师</div>
+        <div class="fs-3">{{ stats.students }} <span class="text-muted fs-6">/ {{ stats.teachers }}</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">课题(开放/总)</div>
+        <div class="fs-3">{{ stats.topics_open }} <span class="text-muted fs-6">/ {{ stats.topics }}</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">申请(通过/总)</div>
+        <div class="fs-3">{{ stats.applications_passed }} <span class="text-muted fs-6">/ {{ stats.applications }}</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">预警记录</div>
+        <div class="fs-3 {% if stats.warnings %}text-danger{% endif %}">{{ stats.warnings }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mt-4">
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h5 class="mb-3"><i class="bi bi-diagram-3"></i> 管理操作</h5>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('thesis.admin_list') }}" class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-journals"></i> 论文 / 评阅分配
+        </a>
+        <a href="{{ url_for('defense.admin_groups') }}" class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-people"></i> 答辩组管理
+        </a>
+        <a href="{{ url_for('defense.admin_archive') }}" class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-archive"></i> 成绩归档
+        </a>
+        <a href="{{ url_for('stats.admin_overview') }}" class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-graph-up"></i> 系统统计
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mt-4 alert alert-success small">
+  <i class="bi bi-check-circle"></i>
+  所有管理员功能已就绪:论文评阅分配、答辩组管理、成绩归档、系统统计。
+</div>
+{% endblock %}

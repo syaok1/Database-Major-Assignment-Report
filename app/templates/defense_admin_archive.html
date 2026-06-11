@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}成绩归档{% endblock %}
+{% block content %}
+<a href="{{ url_for('main.dashboard_admin') }}" class="text-muted small text-decoration-none">
+  <i class="bi bi-arrow-left"></i> 返回首页
+</a>
+
+<h4 class="mt-3 mb-3"><i class="bi bi-archive"></i> 成绩归档</h4>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <h6 class="text-muted mb-3">届次成绩状况</h6>
+    {% if years %}
+    <table class="table table-sm small mb-3">
+      <thead class="table-light">
+        <tr><th>届</th><th>总成绩单</th><th>已有最终成绩</th><th>已归档</th></tr>
+      </thead>
+      <tbody>
+        {% for y in years %}
+        <tr>
+          <td>{{ y.grade_year }}</td>
+          <td>{{ y.total or 0 }}</td>
+          <td>{{ y.has_final or 0 }}</td>
+          <td>{{ y.archived or 0 }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+
+    <form method="post" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small">届次年份</label>
+        <input type="number" name="grade_year" class="form-control" required
+               min="2000" max="2099" value="2022">
+      </div>
+      <div class="col-md-4">
+        <button class="btn btn-primary"
+                onclick="return confirm('即将调用存储过程 sp_archive_grades 进行归档,在一个事务内完成多表更新。继续?')">
+          <i class="bi bi-archive"></i> 归档该届
+        </button>
+      </div>
+    </form>
+
+    <div class="alert alert-info small mt-3 mb-0">
+      <i class="bi bi-info-circle"></i>
+      归档动作将调用存储过程 <code>sp_archive_grades</code>:<br>
+      ① 调用 <code>sp_compute_final_grade</code> 全量刷新最终成绩(函数 <code>fn_final_grade</code>)<br>
+      ② <code>grade.is_archived = TRUE</code><br>
+      ③ 该届课题状态置 '已归档'<br>
+      全程包裹在事务内,任一步失败整体回滚。
+    </div>
+  </div>
+</div>
+{% endblock %}

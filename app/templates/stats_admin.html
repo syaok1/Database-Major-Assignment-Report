@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+{% block title %}系统统计 · 毕业设计管理系统{% endblock %}
+{% block content %}
+<a href="{{ url_for('main.dashboard_admin') }}" class="text-muted small text-decoration-none">
+  <i class="bi bi-arrow-left"></i> 返回首页
+</a>
+
+<h4 class="mt-3 mb-3"><i class="bi bi-graph-up"></i> 系统统计</h4>
+
+<!-- 成绩分布 -->
+<div class="row g-3 mb-3">
+  <div class="col-md-8">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="mb-3"><i class="bi bi-bar-chart"></i> 最终成绩分布(已计算 {{ score_dist.total or 0 }} 人)</h6>
+        {% if score_dist and score_dist.total %}
+          {% set t = score_dist.total %}
+          {% for label, val, color in [
+            ('90 - 100 (优)', score_dist.a90, 'success'),
+            ('80 -  89 (良)', score_dist.a80, 'primary'),
+            ('70 -  79 (中)', score_dist.a70, 'info'),
+            ('60 -  69 (及格)', score_dist.a60, 'warning'),
+            ('< 60   (不及格)', score_dist.fail, 'danger'),
+          ] %}
+          {% set v = (val or 0) %}
+          <div class="mb-2 small">
+            <div class="d-flex justify-content-between mb-1">
+              <span>{{ label }}</span>
+              <span class="text-muted">{{ v }} 人 ({{ "%.1f"|format(v / t * 100) }}%)</span>
+            </div>
+            <div class="progress" style="height: .65rem;">
+              <div class="progress-bar bg-{{ color }}" style="width: {{ v / t * 100 }}%"></div>
+            </div>
+          </div>
+          {% endfor %}
+          <hr>
+          <div class="small text-muted">
+            平均 <b>{{ "%.2f"|format(score_dist.avg_score) }}</b>
+            · 最低 {{ "%.2f"|format(score_dist.min_score) }}
+            · 最高 {{ "%.2f"|format(score_dist.max_score) }}
+          </div>
+        {% else %}
+          <p class="text-muted small">尚无任何学生录入完整成绩。</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="mb-3"><i class="bi bi-shield-check"></i> 查重率</h6>
+        {% if plag_dist and plag_dist.avg_rate is not none %}
+          <p class="small mb-1">≤ 15%(达标):<b class="text-success">{{ plag_dist.green or 0 }}</b></p>
+          <p class="small mb-1">15-25%(警戒):<b class="text-warning">{{ plag_dist.yellow or 0 }}</b></p>
+          <p class="small mb-3">&gt; 25%(超标):<b class="text-danger">{{ plag_dist.red or 0 }}</b></p>
+          <div class="small text-muted">平均查重率 <b>{{ "%.2f"|format(plag_dist.avg_rate) }}%</b></div>
+        {% else %}
+          <p class="text-muted small">暂无查重数据。</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 按专业 & 按难度 -->
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="mb-3"><i class="bi bi-mortarboard"></i> 各专业选题完成率</h6>
+        <table class="table table-sm small mb-0">
+          <thead class="table-light">
+            <tr><th>专业</th><th>已匹配/总数</th><th>完成率</th></tr>
+          </thead>
+          <tbody>
+            {% for m in by_major %}
+            <tr>
+              <td>{{ m.major }}</td>
+              <td>{{ m.matched }} / {{ m.total }}</td>
+              <td>
+                {% set pct = (m.matched / m.total * 100) if m.total else 0 %}
+                <div class="progress" style="height:.5rem">
+                  <div class="progress-bar bg-success" style="width: {{ pct }}%"></div>
+                </div>
+                <span class="text-muted small">{{ "%.0f"|format(pct) }}%</span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="mb-3"><i class="bi bi-bullseye"></i> 课题难度 vs 选中率</h6>
+        <table class="table table-sm small mb-0">
+          <thead class="table-light">
+            <tr><th>难度</th><th>课题数</th><th>已选/上限</th><th>利用率</th></tr>
+          </thead>
+          <tbody>
+            {% for d in by_difficulty %}
+            <tr>
+              <td>{{ d.difficulty }}</td>
+              <td>{{ d.total }}</td>
+              <td>{{ d.taken }} / {{ d.cap }}</td>
+              <td>
+                {% set pct = (d.taken / d.cap * 100) if d.cap else 0 %}
+                {{ "%.0f"|format(pct) }}%
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 教师工作量 (调用函数) -->
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <h6 class="mb-3">
+      <i class="bi bi-trophy"></i> 教师工作量 Top 10
+      <small class="text-muted">— 数据来自函数 <code>fn_teacher_workload</code></small>
+    </h6>
+    <div class="table-responsive">
+      <table class="table table-sm small align-middle mb-0">
+        <thead class="table-light">
+          <tr><th>排名</th><th>姓名</th><th>职称</th><th>院系</th><th>工作量(指导+评阅+答辩组)</th></tr>
+        </thead>
+        <tbody>
+          {% for t in workload_top %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ t.name }} <span class="text-muted">{{ t.teacher_id }}</span></td>
+            <td>{{ t.title or '—' }}</td>
+            <td>{{ t.department }}</td>
+            <td>
+              <span class="badge bg-info text-dark">{{ t.workload }}</span>
+              <div class="progress mt-1" style="height:.4rem; width:120px; display:inline-block; vertical-align: middle;">
+                {% set max_w = workload_top[0].workload if workload_top else 1 %}
+                <div class="progress-bar bg-info" style="width: {{ (t.workload / max_w * 100) if max_w else 0 }}%"></div>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 流水审计 + 预警 -->
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="mb-3">
+          <i class="bi bi-clock-history"></i> 成绩流水(最近 20 条)
+          <small class="text-muted">— 触发器 <code>trg_grade_audit</code> 写入</small>
+        </h6>
+        {% if grade_logs %}
+        <div class="table-responsive">
+          <table class="table table-sm small align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>时间</th><th>学生</th><th>类型</th><th>旧→新</th><th>操作人</th></tr>
+            </thead>
+            <tbody>
+              {% for l in grade_logs %}
+              <tr>
+                <td class="text-muted">{{ l.op_time.strftime('%m-%d %H:%M') }}</td>
+                <td>{{ l.student_name }}</td>
+                <td>{{ l.score_type }}</td>
+                <td>
+                  {% if l.old_value is not none %}{{ "%.2f"|format(l.old_value) }}{% else %}—{% endif %}
+                  → 
+                  {% if l.new_value is not none %}{{ "%.2f"|format(l.new_value) }}{% else %}—{% endif %}
+                </td>
+                <td><code class="small">{{ l.operator }}</code></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+          <p class="text-muted small mb-0">尚无成绩变动。</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="mb-3">
+          <i class="bi bi-exclamation-triangle"></i> 预警记录
+          <small class="text-muted">— 触发器 <code>trg_midterm_warning</code> 写入</small>
+        </h6>
+        {% if warnings %}
+        <ul class="list-group list-group-flush small">
+          {% for w in warnings %}
+          <li class="list-group-item px-0">
+            <div class="d-flex justify-content-between">
+              <strong>{{ w.student_name }}</strong>
+              <span class="text-muted small">{{ w.created_at.strftime('%m-%d %H:%M') }}</span>
+            </div>
+            <div class="text-muted small">
+              {{ w.major }} · 指导教师 {{ w.advisor_name or '—' }}
+            </div>
+            <div class="text-danger small">
+              <i class="bi bi-exclamation-circle"></i> {{ w.warning_type }}:{{ w.detail }}
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+          <p class="text-muted small mb-0">暂无预警记录。</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

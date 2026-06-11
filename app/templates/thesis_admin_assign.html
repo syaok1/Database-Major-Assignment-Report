@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}分配评阅人 · 毕业设计管理系统{% endblock %}
+{% block content %}
+<a href="{{ url_for('thesis.admin_list') }}" class="text-muted small text-decoration-none">
+  <i class="bi bi-arrow-left"></i> 返回论文列表
+</a>
+
+<h4 class="mt-3 mb-3"><i class="bi bi-person-plus"></i> 分配评阅教师</h4>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <dl class="row mb-0 small">
+      <dt class="col-sm-2">学生</dt>
+      <dd class="col-sm-10">{{ thesis.student_name }} · {{ thesis.student_id }} · {{ thesis.major }}</dd>
+      <dt class="col-sm-2">指导教师</dt>
+      <dd class="col-sm-10">{{ thesis.advisor_name or '—' }}</dd>
+      <dt class="col-sm-2">论文</dt>
+      <dd class="col-sm-10">
+        <a href="{{ url_for('thesis.download', rel=thesis.paper_pdf_path.lstrip('/')) }}" target="_blank">
+          <i class="bi bi-file-earmark-pdf"></i> 查看
+        </a>
+      </dd>
+      {% if thesis.plagiarism_rate is not none %}
+      <dt class="col-sm-2">查重率</dt>
+      <dd class="col-sm-10">{{ "%.2f"|format(thesis.plagiarism_rate) }}%</dd>
+      {% endif %}
+    </dl>
+  </div>
+</div>
+
+{% if assigned %}
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <h6 class="text-muted">当前已分配</h6>
+    <ul class="mb-0">
+      {% for a in assigned %}
+        <li>
+          {{ a.name }} <span class="text-muted small">{{ a.reviewer_id }}</span>
+          {% if a.review_score is not none %}
+            <span class="badge bg-info text-dark">已评 {{ "%.2f"|format(a.review_score) }}</span>
+          {% else %}
+            <span class="badge bg-secondary">待评</span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endif %}
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h6 class="mb-3">选择评阅教师(可多选,不能为指导教师)</h6>
+    <form method="post">
+      <div class="row">
+        {% for c in candidates %}
+        <div class="col-md-4 mb-2">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox"
+                   id="r_{{ c.teacher_id }}" name="reviewer_ids" value="{{ c.teacher_id }}"
+                   {% if c.teacher_id in assigned_ids %}checked{% endif %}>
+            <label class="form-check-label small" for="r_{{ c.teacher_id }}">
+              {{ c.name }} <span class="text-muted">· {{ c.title or '' }} · {{ c.department }}</span>
+            </label>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <hr>
+      <button class="btn btn-primary"><i class="bi bi-check2"></i> 保存分配</button>
+      <a href="{{ url_for('thesis.admin_list') }}" class="btn btn-outline-secondary">取消</a>
+      <p class="text-muted small mt-2 mb-0">勾选后保存即可;已经评过分的评阅人会保留,新增者会被加入,取消勾选未评分者会被移除。</p>
+    </form>
+  </div>
+</div>
+{% endblock %}

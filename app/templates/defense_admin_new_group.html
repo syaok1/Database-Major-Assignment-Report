@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}新建答辩组{% endblock %}
+{% block content %}
+<a href="{{ url_for('defense.admin_groups') }}" class="text-muted small text-decoration-none">
+  <i class="bi bi-arrow-left"></i> 返回答辩组列表
+</a>
+
+<div class="card shadow-sm mt-3">
+  <div class="card-body">
+    <h5 class="mb-3"><i class="bi bi-plus-circle"></i> 新建答辩组</h5>
+    <form method="post">
+      <div class="mb-3">
+        <label class="form-label">答辩地点 *</label>
+        <input type="text" name="location" class="form-control" required maxlength="64"
+               placeholder="如:教 3-301" value="{{ form.location or '' }}">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">答辩时间 *</label>
+        <input type="datetime-local" name="defense_time" class="form-control" required
+               value="{{ form.defense_time or '' }}">
+      </div>
+      <button class="btn btn-primary"><i class="bi bi-check2"></i> 创建</button>
+      <a href="{{ url_for('defense.admin_groups') }}" class="btn btn-outline-secondary">取消</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

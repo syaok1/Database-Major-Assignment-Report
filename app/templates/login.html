@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}登录 · 毕业设计管理系统{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h4 class="card-title mb-1">登录</h4>
+        <p class="text-muted small mb-3">请选择身份并登录</p>
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label">身份</label>
+            <select name="role" class="form-select" required>
+              <option value="student" {% if role=='student' %}selected{% endif %}>学生</option>
+              <option value="teacher" {% if role=='teacher' %}selected{% endif %}>教师</option>
+              <option value="admin"   {% if role=='admin' %}selected{% endif %}>管理员</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">学号 / 工号 / 管理员账号</label>
+            <input type="text" name="identity" class="form-control" required value="{{ identity or '' }}">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">密码</label>
+            <input type="password" name="password" class="form-control" required>
+          </div>
+          <button class="btn btn-primary w-100">登录</button>
+        </form>
+        <hr>
+        <div class="small text-muted">
+          <strong>测试账号:</strong><br>
+          学生 <code>2022001</code> / 教师 <code>T001</code> / 管理员 <code>admin</code>,统一密码 <code>test1234</code>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

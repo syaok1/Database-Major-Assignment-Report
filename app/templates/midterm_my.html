@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}中期检查 · 毕业设计管理系统{% endblock %}
+{% block content %}
+<a href="{{ url_for('main.dashboard_student') }}" class="text-muted small text-decoration-none">
+  <i class="bi bi-arrow-left"></i> 返回我的首页
+</a>
+
+<h4 class="mt-3 mb-3"><i class="bi bi-clipboard-check"></i> 中期检查</h4>
+
+{% if not meta or not meta.advisor_id %}
+  <div class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle"></i>
+    您还未匹配指导教师,请先完成选题。
+  </div>
+{% else %}
+  <p class="text-muted small">指导教师:{{ meta.advisor_name }}</p>
+
+  {% if check %}
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <h6 class="text-muted mb-3">当前提交</h6>
+        <dl class="row mb-2 small">
+          <dt class="col-sm-3">检查表</dt>
+          <dd class="col-sm-9">
+            <a href="{{ url_for('midterm.download', rel=check.form_path.lstrip('/')) }}" target="_blank">
+              <i class="bi bi-file-earmark-pdf"></i> 查看 / 下载
+            </a>
+          </dd>
+          {% if check.screenshot_path %}
+            <dt class="col-sm-3">阶段成果截图</dt>
+            <dd class="col-sm-9">
+              <a href="{{ url_for('midterm.download', rel=check.screenshot_path.lstrip('/')) }}" target="_blank">
+                <i class="bi bi-image"></i> 查看图片
+              </a>
+            </dd>
+          {% endif %}
+          <dt class="col-sm-3">提交时间</dt>
+          <dd class="col-sm-9">{{ check.submit_time.strftime('%Y-%m-%d %H:%M') }}</dd>
+          <dt class="col-sm-3">评定等级</dt>
+          <dd class="col-sm-9">
+            {% if check.grade_level == '优' %}
+              <span class="badge bg-success">优</span>
+            {% elif check.grade_level == '良' %}
+              <span class="badge bg-primary">良</span>
+            {% elif check.grade_level == '中' %}
+              <span class="badge bg-info text-dark">中</span>
+            {% elif check.grade_level == '差' %}
+              <span class="badge bg-warning text-dark">差</span>
+            {% elif check.grade_level == '不通过' %}
+              <span class="badge bg-danger">不通过</span>
+            {% else %}
+              <span class="badge bg-secondary">待评定</span>
+            {% endif %}
+          </dd>
+          {% if check.comment_text %}
+            <dt class="col-sm-3">教师评语</dt>
+            <dd class="col-sm-9">{{ check.comment_text }}</dd>
+          {% endif %}
+        </dl>
+
+        {% if check.grade_level == '不通过' %}
+          <div class="alert alert-danger small mb-0">
+            <i class="bi bi-exclamation-octagon"></i>
+            您的中期检查未通过,请尽快与指导教师沟通后重新提交材料。
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h6 class="mb-3">
+        {% if check %}重新提交{% else %}首次提交{% endif %}
+      </h6>
+      <form method="post" action="{{ url_for('midterm.upload') }}" enctype="multipart/form-data">
+        <div class="mb-3">
+          <label class="form-label">中期检查表 *</label>
+          <input type="file" name="form_file" class="form-control" required
+                 accept=".pdf,.doc,.docx">
+          <div class="form-text small">PDF / Word,大小限 64MB</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">阶段成果截图(可选)</label>
+          <input type="file" name="screenshot_file" class="form-control"
+                 accept=".png,.jpg,.jpeg,.gif,.webp">
+          <div class="form-text small">PNG / JPG 等图片,可选上传</div>
+        </div>
+        <button class="btn btn-primary">
+          <i class="bi bi-upload"></i> 提交材料
+        </button>
+      </form>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

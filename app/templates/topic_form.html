@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}发布课题 · 毕业设计管理系统{% endblock %}
+{% block content %}
+<a href="{{ url_for('main.dashboard_teacher') }}" class="text-muted small text-decoration-none">
+  <i class="bi bi-arrow-left"></i> 返回我的首页
+</a>
+
+<div class="card shadow-sm mt-3">
+  <div class="card-body">
+    <h5 class="mb-3"><i class="bi bi-plus-circle"></i> 发布新课题</h5>
+    <form method="post">
+      <div class="mb-3">
+        <label class="form-label">课题标题 *</label>
+        <input type="text" name="title" class="form-control" required maxlength="128"
+               value="{{ form.title or '' }}">
+      </div>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">研究方向 *</label>
+          <input type="text" name="research_area" class="form-control" required maxlength="64"
+                 placeholder="如:数据库 / 机器学习 / 软件工程"
+                 value="{{ form.research_area or '' }}">
+        </div>
+        <div class="col-md-3 mb-3">
+          <label class="form-label">难度</label>
+          <select name="difficulty" class="form-select">
+            <option value="低">低</option>
+            <option value="中" selected>中</option>
+            <option value="高">高</option>
+          </select>
+        </div>
+        <div class="col-md-3 mb-3">
+          <label class="form-label">人数上限</label>
+          <input type="number" name="capacity" class="form-control" min="1" max="5"
+                 value="{{ form.capacity or 1 }}">
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">详细描述</label>
+        <textarea name="description" class="form-control" rows="6" placeholder="可以包含背景、目标、技术栈、预期成果...">{{ form.description or '' }}</textarea>
+      </div>
+      <button class="btn btn-primary">
+        <i class="bi bi-send"></i> 发布
+      </button>
+      <a href="{{ url_for('main.dashboard_teacher') }}" class="btn btn-outline-secondary">取消</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

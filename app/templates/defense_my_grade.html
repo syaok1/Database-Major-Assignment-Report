@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% block title %}我的成绩 · 毕业设计管理系统{% endblock %}
+{% block content %}
+<a href="{{ url_for('main.dashboard_student') }}" class="text-muted small text-decoration-none">
+  <i class="bi bi-arrow-left"></i> 返回我的首页
+</a>
+
+<h4 class="mt-3 mb-3"><i class="bi bi-award"></i> 我的毕业设计成绩</h4>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <dl class="row mb-0 small">
+      <dt class="col-sm-3">姓名 / 学号</dt>
+      <dd class="col-sm-9">{{ g.name }} · {{ g.student_id }}</dd>
+      <dt class="col-sm-3">专业班级</dt>
+      <dd class="col-sm-9">{{ g.major }} {{ g.class_name or '' }}</dd>
+      <dt class="col-sm-3">指导教师</dt>
+      <dd class="col-sm-9">{{ g.advisor_name or '—' }}</dd>
+    </dl>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-3">
+    <div class="card shadow-sm text-center">
+      <div class="card-body">
+        <div class="text-muted small">指导成绩(30%)</div>
+        <div class="fs-3 mt-2">
+          {% if g.advisor_score is not none %}{{ "%.2f"|format(g.advisor_score) }}
+          {% else %}<span class="text-muted">—</span>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm text-center">
+      <div class="card-body">
+        <div class="text-muted small">评阅成绩(30%)</div>
+        <div class="fs-3 mt-2">
+          {% if g.review_score is not none %}{{ "%.2f"|format(g.review_score) }}
+          {% else %}<span class="text-muted">—</span>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm text-center">
+      <div class="card-body">
+        <div class="text-muted small">答辩成绩(40%)</div>
+        <div class="fs-3 mt-2">
+          {% if g.defense_score is not none %}{{ "%.2f"|format(g.defense_score) }}
+          {% else %}<span class="text-muted">—</span>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm text-center border-primary">
+      <div class="card-body">
+        <div class="text-muted small">最终成绩</div>
+        <div class="fs-3 mt-2 text-primary fw-bold">
+          {% if g.final_score is not none %}{{ "%.2f"|format(g.final_score) }}
+          {% else %}<span class="text-muted">—</span>{% endif %}
+        </div>
+        {% if g.is_archived %}
+          <span class="badge bg-secondary mt-1"><i class="bi bi-archive"></i> 已归档</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if reviewers %}
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <h6 class="text-muted mb-3"><i class="bi bi-people"></i> 评阅明细</h6>
+    <table class="table table-sm align-middle small mb-0">
+      <thead class="table-light">
+        <tr><th>评阅教师</th><th>分数</th></tr>
+      </thead>
+      <tbody>
+        {% for r in reviewers %}
+        <tr>
+          <td>{{ r.reviewer_name }}</td>
+          <td>
+            {% if r.review_score is not none %}
+              {{ "%.2f"|format(r.review_score) }}
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="text-muted small mt-2 mb-0">
+      多位评阅教师评分时,以算术均值作为评阅成绩计入最终成绩。
+    </p>
+  </div>
+</div>
+{% endif %}
+
+{% if defense_info %}
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <h6 class="text-muted mb-2"><i class="bi bi-megaphone"></i> 答辩信息</h6>
+    <p class="small mb-1">
+      地点:{{ defense_info.location }} ·
+      时间:{{ defense_info.defense_time.strftime('%Y-%m-%d %H:%M') }} ·
+      顺序:第 {{ defense_info.defense_order or '—' }} 位
+    </p>
+    {% if defense_info.video_path or defense_info.photo_path %}
+    <p class="small mb-0">
+      现场材料:
+      {% if defense_info.video_path %}
+        <a href="{{ url_for('defense.download', rel=defense_info.video_path.lstrip('/')) }}" target="_blank">
+          <i class="bi bi-film"></i> 答辩视频
+        </a>
+      {% endif %}
+      {% if defense_info.photo_path %}
+        {% if defense_info.video_path %} · {% endif %}
+        <a href="{{ url_for('defense.download', rel=defense_info.photo_path.lstrip('/')) }}" target="_blank">
+          <i class="bi bi-image"></i> 答辩照片
+        </a>
+      {% endif %}
+    </p>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% if g.final_score is not none %}
+<div class="alert alert-info small">
+  <i class="bi bi-calculator"></i>
+  最终成绩 = 指导成绩 × 30% + 评阅成绩 × 30% + 答辩成绩 × 40%
+  ({{ "%.2f"|format(g.advisor_score) }} × 0.3 + {{ "%.2f"|format(g.review_score) }} × 0.3 + {{ "%.2f"|format(g.defense_score) }} × 0.4 = <b>{{ "%.2f"|format(g.final_score) }}</b>)
+</div>
+{% endif %}
+{% endblock %}

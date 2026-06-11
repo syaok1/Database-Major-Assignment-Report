@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}{{ topic.title }} · 课题详情{% endblock %}
+{% block content %}
+<a href="{{ url_for('topic.list_topics') }}" class="text-muted small text-decoration-none">
+  <i class="bi bi-arrow-left"></i> 返回课题广场
+</a>
+
+<div class="card mt-3 shadow-sm">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start">
+      <h4 class="mb-1">{{ topic.title }}</h4>
+      <span class="status-pill status-{{ topic.status }}">{{ topic.status }}</span>
+    </div>
+    <p class="text-muted small mb-3">
+      <i class="bi bi-tag"></i> {{ topic.research_area }} ·
+      难度 {{ topic.difficulty }} ·
+      <i class="bi bi-people"></i> {{ topic.selected_count }} / {{ topic.capacity }}
+    </p>
+
+    <h6>课题描述</h6>
+    <p class="mb-3" style="white-space: pre-line;">{{ topic.description or '(无描述)' }}</p>
+
+    <h6>发布教师</h6>
+    <p class="mb-3">
+      {{ topic.publisher_name }} <span class="text-muted">({{ topic.publisher_dept }})</span><br>
+      <span class="text-muted small">{{ topic.publisher_email }}</span>
+    </p>
+
+    {% if topic.attachment_path %}
+    <p><a href="{{ topic.attachment_path }}" target="_blank">
+      <i class="bi bi-paperclip"></i> 课题附件
+    </a></p>
+    {% endif %}
+  </div>
+</div>
+
+{% if session['role'] == 'student' %}
+  <div class="card mt-3 shadow-sm">
+    <div class="card-body">
+      <h5 class="mb-3"><i class="bi bi-send"></i> 申请该课题</h5>
+      {% if my_app %}
+        <p class="mb-1">您对该课题的申请状态:
+          <span class="status-pill status-{{ my_app.status }}">{{ my_app.status }}</span>
+        </p>
+        <p class="text-muted small">第 {{ my_app.preference_rank }} 志愿,
+           申请于 {{ my_app.apply_time.strftime('%Y-%m-%d %H:%M') }}</p>
+      {% elif topic.status != '开放选题' %}
+        <p class="text-muted">该课题当前不开放选题。</p>
+      {% else %}
+        <form method="post" action="{{ url_for('topic.apply', topic_id=topic.topic_id) }}" class="row g-2 align-items-end">
+          <div class="col-md-3">
+            <label class="form-label small mb-1">志愿序号</label>
+            <select name="preference_rank" class="form-select">
+              <option value="1">第 1 志愿</option>
+              <option value="2">第 2 志愿</option>
+              <option value="3">第 3 志愿</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <button class="btn btn-primary w-100">
+              <i class="bi bi-send"></i> 提交申请
+            </button>
+          </div>
+          <div class="col-md-6 small text-muted align-self-end">
+            一旦您被任一课题接收,所有其他志愿会自动失效。
+          </div>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

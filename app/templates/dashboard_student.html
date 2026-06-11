@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}学生首页 · 毕业设计管理系统{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="mb-3"><i class="bi bi-person-vcard"></i> 我的信息</h5>
+        <div class="text-center mb-3">
+          {% if me.avatar_path %}
+            <img src="{{ url_for('account.avatar_file', rel=me.avatar_path.lstrip('/')) }}"
+                 class="rounded-circle" style="width:88px; height:88px; object-fit:cover;">
+          {% else %}
+            <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center"
+                 style="width:88px; height:88px;">
+              <i class="bi bi-person fs-2 text-muted"></i>
+            </div>
+          {% endif %}
+        </div>
+        <dl class="row mb-0 small">
+          <dt class="col-4">学号</dt><dd class="col-8">{{ me.student_id }}</dd>
+          <dt class="col-4">姓名</dt><dd class="col-8">{{ me.name }}</dd>
+          <dt class="col-4">班级</dt><dd class="col-8">{{ me.class_name or '—' }}</dd>
+          <dt class="col-4">专业</dt><dd class="col-8">{{ me.major }}</dd>
+          <dt class="col-4">年级</dt><dd class="col-8">{{ me.grade_year }}</dd>
+          <dt class="col-4">邮箱</dt><dd class="col-8 text-truncate">{{ me.email }}</dd>
+        </dl>
+        <hr>
+        <h6 class="mb-2"><i class="bi bi-mortarboard"></i> 指导教师</h6>
+        {% if me.advisor_id %}
+          <p class="mb-0">{{ me.advisor_name }} · <span class="text-muted small">{{ me.advisor_dept }}</span></p>
+        {% else %}
+          <p class="text-muted small mb-0">尚未匹配</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <h5 class="mb-3"><i class="bi bi-diagram-3"></i> 我的毕设进度</h5>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('opening.my_report') }}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-file-earmark-text"></i> 开题报告
+          </a>
+          <a href="{{ url_for('midterm.my_check') }}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-clipboard-check"></i> 中期检查
+          </a>
+          <a href="{{ url_for('thesis.my_thesis') }}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-journals"></i> 毕业论文
+          </a>
+          <a href="{{ url_for('defense.my_grade') }}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-award"></i> 我的成绩
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0"><i class="bi bi-list-check"></i> 我的选题申请</h5>
+          <a href="{{ url_for('topic.list_topics') }}" class="btn btn-sm btn-primary">
+            <i class="bi bi-search"></i> 去课题广场
+          </a>
+        </div>
+        {% if applications %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle small">
+            <thead class="table-light">
+              <tr><th>志愿</th><th>课题</th><th>方向</th><th>发布教师</th><th>申请时间</th><th>状态</th></tr>
+            </thead>
+            <tbody>
+            {% for a in applications %}
+              <tr>
+                <td>第{{ a.preference_rank }}志愿</td>
+                <td><a href="{{ url_for('topic.detail', topic_id=a.topic_id) }}">{{ a.title }}</a></td>
+                <td>{{ a.research_area }}</td>
+                <td>{{ a.publisher_name }}</td>
+                <td>{{ a.apply_time.strftime('%Y-%m-%d %H:%M') if a.apply_time else '—' }}</td>
+                <td><span class="status-pill status-{{ a.status }}">{{ a.status }}</span></td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-muted">还没有任何申请,先去 <a href="{{ url_for('topic.list_topics') }}">课题广场</a> 看看吧。</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
